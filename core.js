@@ -18,6 +18,7 @@ menuItems.forEach(item => {
     if (vistaActiva) vistaActiva.style.display = 'block';
 
     if (target === 'subbots') cargarSubBotsDetallados();
+    if (target === 'top') cargarTopPublico();
   });
 });
 
@@ -508,3 +509,33 @@ if (btnPurga && quantumLog) {
 // Inicializar y consultar el estado de nodos y usuarios
 consultarRadarYUsuarios();
 setInterval(consultarRadarYUsuarios, 5000);
+
+// --- TOP INTERDIMENSIONAL (VITRINA PÚBLICA, SIN TOKEN) ---
+        function escTop(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function cargarTopPublico(){ const box=document.getElementById('topBoxUniversal'); if(!box) return; box.style.display='block'; box.innerHTML='<p style="color:#aaa;">🌀 Cargando Ranking Interdimensional...</p>';
+            fetch(`${API_URL}/api/top_publico`).then(r=>r.json()).then(d=>{
+                if(!d.success||!d.top||!d.top.length){ box.innerHTML='<p style="color:var(--danger);">❌ '+escTop(d.error||'No se pudo cargar el Top')+'</p>'; return; }
+                const t=d.top[0]; const fmt=n=>Number(n||0).toLocaleString('es-MX');
+                const fondos=[
+                    ['Portal C-137','radial-gradient(circle at 50% 45%,#d8ffd8 0,#39ff6a 18%,#17c94e 38%,#04140d 72%)','🌀'],
+                    ['Laboratorio','linear-gradient(160deg,#071a18,#0f3d36 55%,#04140d)','🧪'],
+                    ['Nave interdimensional','linear-gradient(180deg,#050b1d,#123 60%,#04140d)','🛸'],
+                    ['Dimensión Cronenberg','linear-gradient(180deg,#7c2d12,#2a1005 65%,#120702)','🧬'],
+                    ['Ciudadela','linear-gradient(180deg,#0a1024,#14213d 60%,#050807)','🏛️']
+                ];
+                const capas=fondos.map((f,i)=>'<div class="top-bg" style="position:absolute;inset:0;opacity:'+(i===0?1:0)+';transition:opacity .8s;background:'+f[1]+';display:flex;align-items:center;justify-content:center;font-size:5.5em;">'+f[2]+'<span style="position:absolute;left:12px;bottom:10px;font-size:13px;color:#dcfce7;background:rgba(0,0,0,.65);padding:4px 8px;border-radius:8px;">'+f[0]+' · C-137</span></div>').join('');
+                const avatar=t.foto?'<img src="'+escTop(t.foto)+'" alt="" style="width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid var(--portal-green);background:#0a2013;" onerror="this.outerHTML=\'<div style=&quot;width:104px;height:104px;border-radius:50%;border:4px solid var(--portal-green);background:#0a2013;display:flex;align-items:center;justify-content:center;font-size:2em;font-weight:900;color:#dcfce7;margin:auto;&quot;>'+escTop((t.nombre||'?').slice(0,2).toUpperCase())+'</div>\'">':'<div style="width:104px;height:104px;border-radius:50%;border:4px solid var(--portal-green);background:#0a2013;display:flex;align-items:center;justify-content:center;font-size:2em;font-weight:900;color:#dcfce7;margin:auto;">'+escTop((t.nombre||'?').slice(0,2).toUpperCase())+'</div>';
+                const filas=d.top.map((u,i)=>'<div style="display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:10px;'+(i===0?'background:rgba(57,255,106,.14);':'')+'text-align:left;"><b style="width:30px;color:'+(i===0?'#facc15':'#cbd5e1')+';">'+(i===0?'👑':i+1)+'</b><span style="flex:1;min-width:0;"><b style="color:#fff;">'+escTop(u.nombre)+'</b><br><small style="color:#94a3b8;">Nivel '+u.nivel+' · '+u.cartas+' cartas</small></span><b style="color:#fff;">🪙 '+fmt(u.monedas)+'</b><span style="color:#cbd5e1;">🧪 '+fmt(u.polvo)+'</span>'+(u.deuda?'<span style="color:#fca5a5;">Deuda '+fmt(u.deuda)+'</span>':'')+'</div>').join('');
+                box.innerHTML='<div style="border:2px solid var(--portal-green);border-radius:16px;overflow:hidden;background:#050807;text-align:center;">'
+                    +'<div style="position:relative;height:190px;">'+capas+'</div>'
+                    +'<div style="margin-top:-54px;position:relative;">'+avatar+'</div>'
+                    +'<h3 style="color:#fff;margin:8px 0 2px;">👑 '+escTop(t.nombre)+'</h3>'
+                    +'<p style="color:#94a3b8;margin:0 0 12px;">Nivel '+t.nivel+' · '+fmt(t.experiencia)+' XP</p>'
+                    +'<div style="display:flex;gap:10px;padding:0 12px;"><div style="flex:1;background:#0b1512;border:1px solid #334155;border-radius:14px;padding:12px;"><small style="color:#94a3b8;">Dinero · Morty Coins</small><div style="color:#fff;font-size:1.35em;font-weight:900;">🪙 '+fmt(t.monedas)+'</div></div>'
+                    +'<div style="flex:1;background:#0b1512;border:1px solid #334155;border-radius:14px;padding:12px;"><small style="color:#94a3b8;">Banco Central · Reserva global'+(t.deuda?' · Deuda #1 '+fmt(t.deuda):'')+'</small><div style="color:#fff;font-size:1.35em;font-weight:900;">🏦 '+fmt(d.reservaBanco)+'</div></div></div>'
+                    +'<h4 style="color:#fff;text-align:left;padding:14px 14px 4px;margin:0;">🏆 Top 10 Jugadores</h4><div style="padding:4px 8px 14px;">'+filas+'</div></div>';
+                clearInterval(window.__topTimer); let fi=0;
+                window.__topTimer=setInterval(()=>{ const els=box.querySelectorAll('.top-bg'); if(!els.length){clearInterval(window.__topTimer);return;} els[fi].style.opacity=0; fi=(fi+1)%els.length; els[fi].style.opacity=1; },2000);
+            }).catch(()=>{ box.innerHTML='<p style="color:var(--danger);">❌ No se pudo cargar el Top</p>'; });
+        }
+
